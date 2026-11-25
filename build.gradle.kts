@@ -1,3 +1,4 @@
+
 import org.gradle.internal.jvm.inspection.JvmVendor
 import java.util.*
 
@@ -35,15 +36,17 @@ tasks.runServer {
 
     maxHeapSize = "2G"
 
+    if (JvmVendor.fromString(javaLauncher.get().metadata.vendor).knownVendor == JvmVendor.KnownJvmVendor.JETBRAINS) {
+        jvmArgs("-XX:+AllowEnhancedClassRedefinition")
+    }
+
+    systemProperty("disable.watchdog", "true")
+
     fun readMinecraftVersion(build: IncludedBuild): String {
         val props = Properties()
         build.projectDir.resolve("gradle.properties").bufferedReader().use(props::load)
 
         return props["minecraft.version"] as String
-    }
-
-    if (JvmVendor.fromString(javaLauncher.get().metadata.vendor).knownVendor == JvmVendor.KnownJvmVendor.JETBRAINS) {
-        jvmArgs("-XX:+AllowEnhancedClassRedefinition")
     }
 
     val rebarVersion = readMinecraftVersion(rebarBuild)

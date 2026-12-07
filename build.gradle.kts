@@ -1,3 +1,4 @@
+import org.gradle.internal.jvm.inspection.JvmVendor
 import java.util.*
 
 plugins {
@@ -39,6 +40,10 @@ tasks.runServer {
         build.projectDir.resolve("gradle.properties").bufferedReader().use(props::load)
 
         return props["minecraft.version"] as String
+    }
+
+    if (JvmVendor.fromString(javaLauncher.get().metadata.vendor).knownVendor == JvmVendor.KnownJvmVendor.JETBRAINS) {
+        jvmArgs("-XX:+AllowEnhancedClassRedefinition")
     }
 
     val rebarVersion = readMinecraftVersion(rebarBuild)

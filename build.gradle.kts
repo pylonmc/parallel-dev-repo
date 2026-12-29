@@ -15,6 +15,13 @@ val rebarJar = rebarBuild.projectDir.resolve("rebar/build/libs/rebar-1.0.0-SNAPS
 
 val resetConfig = !System.getProperty("io.github.pylonmc.rebar.disableConfigReset").toBoolean()
 
+fun File.deleteRecursivelyIgnoreDat() {
+    this.walkBottomUp().fold(true) { res, it ->
+        (it.isFile() && it.name.lowercase().endsWith(".dat")) ||  // ignore .dat files
+                (it.delete() || !it.exists()) && res
+    }
+}
+
 tasks.runServer {
     dependsOn(pylonBuild.task(":shadowJar"), rebarBuild.task(":rebar:shadowJar"))
 
@@ -24,8 +31,8 @@ tasks.runServer {
 
         val pluginsDir = runFolder.resolve("plugins")
         if (!System.getProperty("io.github.pylonmc.rebar.disableConfigReset").toBoolean()) {
-            pluginsDir.resolve("Rebar").deleteRecursively()
-            pluginsDir.resolve("Pylon").deleteRecursively()
+            pluginsDir.resolve("Rebar").deleteRecursivelyIgnoreDat()
+            pluginsDir.resolve("Pylon").deleteRecursivelyIgnoreDat()
         }
 
         pluginsDir.mkdirs()
